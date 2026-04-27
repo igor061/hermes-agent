@@ -35,6 +35,8 @@ Usage:
     hermes honcho identity <file>          # Seed AI peer identity from a file (SOUL.md etc.)
     hermes honcho migrate                  # Step-by-step migration guide: OpenClaw native → Hermes + Honcho
     hermes version             Show version
+    hermes restart             Restart the Hermes gateway/bot for this profile
+    hermes reboot              Alias for `hermes restart`
     hermes update              Update to latest version
     hermes uninstall           Uninstall Hermes Agent
     hermes acp                 Run as an ACP server for editor integration
@@ -787,6 +789,15 @@ def cmd_gateway(args):
     """Gateway management commands."""
     from hermes_cli.gateway import gateway_command
     gateway_command(args)
+
+
+def cmd_restart(args):
+    """Convenience wrapper for `hermes gateway restart`."""
+    from argparse import Namespace
+    from hermes_cli.gateway import gateway_command
+
+    gateway_args = Namespace(gateway_command="restart", system=getattr(args, "system", False))
+    gateway_command(gateway_args)
 
 
 def cmd_whatsapp(args):
@@ -4772,6 +4783,15 @@ For more help on a command:
     # gateway restart
     gateway_restart = gateway_subparsers.add_parser("restart", help="Restart gateway service")
     gateway_restart.add_argument("--system", action="store_true", help="Target the Linux system-level gateway service")
+
+    restart_parser = subparsers.add_parser(
+        "restart",
+        aliases=["reboot"],
+        help="Restart the Hermes gateway/bot for the current profile",
+        description="Convenience alias for `hermes gateway restart`.",
+    )
+    restart_parser.add_argument("--system", action="store_true", help="Target the Linux system-level gateway service")
+    restart_parser.set_defaults(func=cmd_restart)
     
     # gateway status
     gateway_status = gateway_subparsers.add_parser("status", help="Show gateway status")
